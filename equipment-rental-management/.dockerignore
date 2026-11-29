@@ -1,0 +1,32 @@
+# Version control and CI
+.git
+.gitignore
+.github
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches (** matches them in every subfolder, not just the top level)
+**/__pycache__/
+**/*.pyc
+
+# Test code and test output: the E2E tests run from the host against the
+# container, so none of this is needed inside the image
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+test-results/
+requirements-e2e.txt
+
+# Editors and OS files
+.vscode/
+.idea/
+**/.DS_Store
+
+# Docker build files and local secrets
+Dockerfile
+.dockerignore
+.env
