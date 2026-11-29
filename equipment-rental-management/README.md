@@ -61,7 +61,67 @@ app working without a REST client, and calls the same in-memory store.
 
 ## Tests
 
+Unit and API tests (these run in CI):
+
 ```bash
-pytest
+python -m pytest --ignore=tests/e2e
 ```
+
+## Running with Docker
+
+**Prerequisites:** Docker Desktop (Windows/macOS) or Docker Engine (Linux).
+Check the install with `docker --version`.
+
+Run these from the `equipment-rental-management/` folder:
+
+```bash
+# Build the image
+docker build -t cisc327-a4 .
+
+# Run the container (the app listens on port 5000)
+docker run --rm -p 5000:5000 --name erm cisc327-a4
+```
+
+Open `http://localhost:5000/` in a browser. To stop the container, press
+`Ctrl+C` in its terminal or run `docker stop erm` from another terminal.
+`--rm` removes the container once it stops.
+
+The image is also on Docker Hub:
+
+```bash
+docker pull <dockerhub-user>/cisc327-a4:latest
+docker run --rm -p 5000:5000 <dockerhub-user>/cisc327-a4:latest
+```
+
+**Exposed port:** 5000 (the container serves on `0.0.0.0:5000`).
+
+**Data does not persist:** the app keeps all data in memory, so everything
+you add is lost when the container stops. Each `docker run` starts empty.
+
+> macOS: if port 5000 is already in use, turn off AirPlay Receiver
+> (System Settings → General → AirDrop & Handoff).
+
+## End-to-end (E2E) tests
+
+The browser tests in `tests/e2e/` use Playwright to click through the web
+UI. They need a running copy of the app, either local or in Docker.
+
+```bash
+# One-time setup
+pip install -r requirements.txt -r requirements-e2e.txt
+python -m playwright install chromium
+
+# Terminal 1: start the app, either locally...
+python run.py
+# ...or in Docker
+docker run --rm -p 5000:5000 cisc327-a4
+
+# Terminal 2: run the tests (--headed shows the browser)
+python -m pytest tests/e2e -v --headed
+```
+
+The tests target `http://localhost:5000` by default. Set `BASE_URL` to test a
+different address, e.g. `BASE_URL=http://localhost:5001 python -m pytest tests/e2e -v`.
+Each test creates its own equipment and renters with unique names, so the
+tests can run in any order and against a server that already has data.
 
